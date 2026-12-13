@@ -29,6 +29,7 @@ function update_weaklings(dt, player)
       table.remove(weaklings, i)
     end
   end
+  collide_player(weaklings, player)
   
 end
 
@@ -64,6 +65,6 @@ function spawn_weakling()
   temp_w.dx, temp_w.dy = 0, 0
   temp_w.speed, temp_w.frame = weaklings_speed + love.math.random(0, weaklings_speed_variation), 0
   temp_w.facing, temp_w.radius = 0, 8
-  temp_w.health = weaklings_health
+  temp_w.health, temp_w.damage = weaklings_health, weaklings_damage
   table.insert(weaklings, temp_w)
 end

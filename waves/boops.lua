@@ -32,6 +32,8 @@ function update_boops(dt, player)
       table.remove(boops, i)
     end
   end
+  collide_player(boops, player)
+  
 end
 
 function draw_boops()
@@ -63,6 +65,6 @@ function spawn_boop()
   temp_b.dx, temp_b.dy = 0, 0
   temp_b.speed, temp_b.frame = boops_speed, 0
   temp_b.facing, temp_b.radius = 0, 16
-  temp_b.health = boops_health
+  temp_b.health, temp_b.damage = boops_health, boops_damage
   table.insert(boops, temp_b)
 end

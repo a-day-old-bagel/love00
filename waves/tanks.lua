@@ -32,6 +32,8 @@ function update_tanks(dt, player)
       table.remove(tanks, i)
     end
   end
+  collide_player(tanks, player)
+  
 end
 
 function draw_tanks()
@@ -63,6 +65,6 @@ function spawn_tank()
   temp_t.dx, temp_t.dy = 0, 0
   temp_t.speed, temp_t.frame = tanks_speed, 0
   temp_t.facing, temp_t.radius = 0, 12
-  temp_t.health = tanks_health
+  temp_t.health, temp_t.damage = tanks_health, tanks_damage
   table.insert(tanks, temp_t)
 end

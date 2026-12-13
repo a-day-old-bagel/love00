@@ -8,9 +8,10 @@ function load_player()
   player.speed, player.frame = 240, 0
   player.facing, player.aiming = 0, 0
   player.shot, player.bullets = false, {}
-  player.damage = 12
+  player.health, player.damage = 960, 12
   player.bullet_radius, player.bullet_speed, player.bullet_life = 4, 12, 48
   player.gun_offset = 24
+  player.radius = 12
   player.bullet_effects = {}
   player.points=0
 end
@@ -48,6 +49,11 @@ function update_player(dt)
   
   while #player.bullets > 0 and player.frame - player.bullets[1][4] > player.bullet_life do
     table.remove(player.bullets, 1)
+  end
+  
+  if (love.keyboard.isDown("r")) then
+    player.health = 960
+    player.points = 0
   end
   
   return player

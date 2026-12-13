@@ -34,7 +34,9 @@ function love.draw()
   draw_boops()
   
   love.graphics.setColor(1, 1, 1, 1)
-  love.graphics.print(player.points, 100, 100)
+  if (player.health < 1) then love.graphics.setColor(1, 0, 0, 1) end
+  love.graphics.print("points: " .. player.points, 100, 100)
+  love.graphics.print("health: " .. player.health, 100, 120)
 end
 
 function love.quit()
