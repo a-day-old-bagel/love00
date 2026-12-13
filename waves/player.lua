@@ -41,6 +41,7 @@ function update_player(dt)
   
   player.shot = false
   if (love.keyboard.isDown("space")) then
+    play_tap()
     player.shot = true
     table.insert(player.bullets, {player.x, player.y, player.aiming, player.frame})
   end

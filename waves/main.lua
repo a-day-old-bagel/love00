@@ -1,4 +1,5 @@
 
+require "utilities"
 require "player"
 require "weaklings"
 require "tanks"
@@ -13,6 +14,8 @@ function love.load()
   load_weaklings()
   load_tanks()
   load_boops()
+  
+  load_audio()
   
    --local joysticks = love.joystick.getJoysticks()
    -- joystick = joysticks[1]

@@ -1,4 +1,25 @@
 
+function load_audio()
+  snd_tap = love.audio.newSource("assets/tap.wav", "static")
+  snd_tap:setVolume(0.6)
+  snd_tap:setPitch(0.1)
+  
+  snd_bff = love.audio.newSource("assets/bff.wav", "static")
+  snd_bff:setVolume(2.0)
+  snd_bff:setPitch(1.45)
+end
+
+function play_tap()
+  snd_tap:stop()
+  snd_tap:play()
+end
+
+function play_bff()
+  snd_bff:stop()
+  snd_bff:play()
+end
+
+
 function normalize(x, y)
   length = math.sqrt(x*x + y*y)
   if (length > 0) then return {x/length, y/length}
@@ -18,9 +39,9 @@ function collide_bullets(obj, player)
     local displacement = {obj.x - b_x, obj.y - b_y}
     local dist = math.sqrt(displacement[1] * displacement[1] + displacement[2] * displacement[2])
     if (dist < obj.radius + player.bullet_radius) then
+      play_bff()
       obj.health = obj.health - player.damage
       player.points=player.points+1
-      
       table.remove(player.bullets, i)
       --table.insert(player.bullet_effects, {})
     end
