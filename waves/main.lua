@@ -1,5 +1,8 @@
+
 require "player"
-require "enemies"
+require "weaklings"
+require "tanks"
+require "boops"
 
 function love.load()
   love.window.setTitle("Let's Go Flamethrowing")
@@ -9,6 +12,7 @@ function love.load()
   load_player()
   load_weaklings()
   load_tanks()
+  load_boops()
   
    --local joysticks = love.joystick.getJoysticks()
    -- joystick = joysticks[1]
@@ -19,6 +23,7 @@ function love.update(dt)
   player = update_player(dt)  
   update_weaklings(dt, player)
   update_tanks(dt, player)
+  update_boops(dt, player)
   
  -- if joystick:isGamepadDown("dpleft") then
       --  position.x = position.x - speed * dt
@@ -37,9 +42,13 @@ function love.draw()
   draw_player()
   draw_weaklings()
   draw_tanks()
+  draw_boops()
+  
+  love.graphics.setColor(1, 1, 1, 1)
+  love.graphics.print(player.points, 100, 100)
 end
 
 function love.quit()
-  print(player.points)
+  print("score: " .. player.points .. " points")
   return false
 end
