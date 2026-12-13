@@ -16,6 +16,7 @@ function love.load()
   load_boops()
   
   load_audio()
+  snd_bgm0:play()
   
    --local joysticks = love.joystick.getJoysticks()
    -- joystick = joysticks[1]

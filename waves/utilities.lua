@@ -2,20 +2,24 @@
 function load_audio()
   snd_tap = love.audio.newSource("assets/tap.wav", "static")
   snd_tap:setVolume(0.6)
-  snd_tap:setPitch(0.1)
   
   snd_bff = love.audio.newSource("assets/bff.wav", "static")
   snd_bff:setVolume(2.0)
-  snd_bff:setPitch(1.45)
+  
+  snd_bgm0 = love.audio.newSource("assets/neonlight.ogg", "stream")
+  snd_bgm0:setVolume(0.1)
+  snd_bgm0:setLooping(true)
 end
 
 function play_tap()
   snd_tap:stop()
+  snd_tap:setPitch(0.1 + love.math.random(0, 100) / 1000)
   snd_tap:play()
 end
 
 function play_bff()
   snd_bff:stop()
+  snd_bff:setPitch(1.6 + love.math.random(0, 100) / 500)
   snd_bff:play()
 end
 
