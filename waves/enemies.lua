@@ -1,14 +1,16 @@
 require "utilities"
+require "events"
 
 function load_weaklings()
   weaklings = {}
   weaklings_max = 60
   weaklings_rate = 60
+  weaklings_speed, weaklings_speed_variation = 60, 36
   weaklings_health = 60
   weaklings_damage = 2
 end
 
-function update_weaklings(dt)
+function update_weaklings(dt, player)
   if (player.frame % weaklings_rate == 0 and #weaklings < weaklings_max) then spawn_weakling() end
   
   for i,v in ipairs(weaklings) do
@@ -19,6 +21,12 @@ function update_weaklings(dt)
     v.x = v.x + chase[1] * v.speed * dt
     v.y = v.y + chase[2] * v.speed * dt
   end
+  
+  for i,v in ipairs(weaklings) do
+    collide_bullets(v, player)
+    if (v.health <= 0) then table.remove(weaklings, i) end
+  end
+  
 end
 
 function draw_weaklings()
@@ -26,8 +34,9 @@ function draw_weaklings()
     love.graphics.push()
     love.graphics.translate(v.x, v.y)
     love.graphics.rotate(v.facing)
-    love.graphics.setColor(1.0, 0.2, 0.2, 1.0)
-    love.graphics.circle("line", 0, 0, 8)
+    local whiteness = (v.speed - weaklings_speed) / weaklings_speed_variation * 0.6
+    love.graphics.setColor(1.0, 0.2 + whiteness, 0.2 + whiteness, 1.0)
+    love.graphics.circle("line", 0, 0, v.radius)
     love.graphics.line(0, 0, 12, 0)
     love.graphics.pop()
   end  
@@ -50,7 +59,8 @@ function spawn_weakling()
     end
   end
   temp_w.dx, temp_w.dy = 0, 0
-  temp_w.speed, temp_w.frame = 60, 0
-  temp_w.facing = 0
+  temp_w.speed, temp_w.frame = weaklings_speed + love.math.random(0, weaklings_speed_variation), 0
+  temp_w.facing, temp_w.radius = 0, 8
+  temp_w.health = weaklings_health
   table.insert(weaklings, temp_w)
 end

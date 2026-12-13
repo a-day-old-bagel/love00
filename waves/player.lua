@@ -6,8 +6,11 @@ function load_player()
   player.dx, player.dy = 0, 0
   player.speed, player.frame = 240, 0
   player.facing, player.aiming = 0, 0
-  player.shot, player.shot_life, player.bullets = false, 24, {}
+  player.shot, player.bullets = false, {}
   player.damage = 12
+  player.bullet_radius, player.bullet_speed, player.bullet_life = 4, 12, 48
+  player.gun_offset = 24
+  player.bullet_effects = {}
 end
 
 function update_player(dt)
@@ -40,9 +43,11 @@ function update_player(dt)
     table.insert(player.bullets, {player.x, player.y, player.aiming, player.frame})
   end
   
-  while #player.bullets > 0 and player.frame - player.bullets[1][4] > player.shot_life do
+  while #player.bullets > 0 and player.frame - player.bullets[1][4] > player.bullet_life do
     table.remove(player.bullets, 1)
   end
+  
+  return player
 end
 
 function draw_player()
@@ -75,7 +80,7 @@ function draw_player()
     love.graphics.push()
     love.graphics.translate(player.bullets[i][1], player.bullets[i][2])
     love.graphics.rotate(player.bullets[i][3])
-    love.graphics.circle("line", (player.frame - player.bullets[i][4]) * 12 + 24, 0, 4)
+    love.graphics.circle("line", (player.frame - player.bullets[i][4]) * player.bullet_speed + player.gun_offset, 0, player.bullet_radius)
     love.graphics.pop()
   end
 end
