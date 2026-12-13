@@ -6,6 +6,8 @@ function load_audio()
   snd_bff = love.audio.newSource("assets/bff.wav", "static")
   snd_bff:setVolume(2.0)
   
+  snd_crunch = love.audio.newSource("assets/crunch.wav", "static")
+  
   snd_bgm0 = love.audio.newSource("assets/neonlight.ogg", "stream")
   snd_bgm0:setVolume(0.1)
   snd_bgm0:setLooping(true)
@@ -23,6 +25,12 @@ function play_bff()
   snd_bff:play()
 end
 
+function play_crunch(pitch, volume)
+  snd_crunch:stop()
+  snd_crunch:setPitch(pitch + love.math.random(0, 100) / 500)
+  snd_crunch:setVolume(0.6 * volume)
+  snd_crunch:play()
+end
 
 function normalize(x, y)
   length = math.sqrt(x*x + y*y)
@@ -51,5 +59,3 @@ function collide_bullets(obj, player)
     end
   end
 end
-
---love.joystick.setGamepadMapping

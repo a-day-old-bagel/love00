@@ -17,9 +17,6 @@ function love.load()
   
   load_audio()
   snd_bgm0:play()
-  
-   --local joysticks = love.joystick.getJoysticks()
-   -- joystick = joysticks[1]
 end
 
 function love.update(dt)
@@ -28,18 +25,6 @@ function love.update(dt)
   update_weaklings(dt, player)
   update_tanks(dt, player)
   update_boops(dt, player)
-  
- -- if joystick:isGamepadDown("dpleft") then
-      --  position.x = position.x - speed * dt
-   -- elseif joystick:isGamepadDown("dpright") then
-    --    position.x = position.x + speed * dt
-    --end
-
-    --if joystick:isGamepadDown("dpup") then
-       -- position.y = position.y - speed * dt
-    --elseif joystick:isGamepadDown("dpdown") then
-       -- position.y = position.y + speed * dt
-    --end
 end
 
 function love.draw()

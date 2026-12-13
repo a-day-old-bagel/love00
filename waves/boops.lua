@@ -27,7 +27,10 @@ function update_boops(dt, player)
   
   for i,v in ipairs(boops) do
     collide_bullets(v, player)
-    if (v.health <= 0) then table.remove(boops, i) end
+    if (v.health <= 0) then
+      play_crunch(1.1, 1.5)
+      table.remove(boops, i)
+    end
   end
 end
 

@@ -27,7 +27,10 @@ function update_tanks(dt, player)
   
   for i,v in ipairs(tanks) do
     collide_bullets(v, player)
-    if (v.health <= 0) then table.remove(tanks, i) end
+    if (v.health <= 0) then
+      play_crunch(0.8, 2.0)
+      table.remove(tanks, i)
+    end
   end
 end
 

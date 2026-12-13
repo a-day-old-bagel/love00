@@ -24,7 +24,10 @@ function update_weaklings(dt, player)
   
   for i,v in ipairs(weaklings) do
     collide_bullets(v, player)
-    if (v.health <= 0) then table.remove(weaklings, i) end
+    if (v.health <= 0) then
+      play_crunch(1.6, 1.0)
+      table.remove(weaklings, i)
+    end
   end
   
 end
