@@ -11,8 +11,12 @@ function collide_bullets(obj, player)
     local dist = math.sqrt(displacement[1] * displacement[1] + displacement[2] * displacement[2])
     if (dist < obj.radius + player.bullet_radius) then
       obj.health = obj.health - player.damage
+      player.points=player.points+1
+      
       table.remove(player.bullets, i)
       --table.insert(player.bullet_effects, {})
     end
   end
 end
+
+--love.joystick.setGamepadMapping

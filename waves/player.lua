@@ -11,6 +11,7 @@ function load_player()
   player.bullet_radius, player.bullet_speed, player.bullet_life = 4, 12, 48
   player.gun_offset = 24
   player.bullet_effects = {}
+  player.points=0
 end
 
 function update_player(dt)
