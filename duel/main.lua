@@ -1,9 +1,10 @@
+
 function love.load()
   
   player = {}
   player.x, player.y = 120, 120
   player.dx, player.dy = 0, 0
-  player.speed = 240
+  player.speed, player.frame = 240, 0
   player.facing, player.aiming = 0, 0
   player.shot, player.bullets = false, {}
   
@@ -14,6 +15,8 @@ function love.load()
 end
 
 function love.update(dt)
+  
+  player.frame = player.frame + 1
   
   local in_dx, in_dy = 0, 0
   if love.keyboard.isDown("w") then in_dy = in_dy - 1.0 end
@@ -34,6 +37,16 @@ function love.update(dt)
   local m_dx, m_dy = mouse_x - player.x, mouse_y - player.y
   if (m_dx ~= 0 or m_dy ~= 0) then
     player.aiming = math.atan2(m_dy, m_dx)
+  end
+  
+  player.shot = false
+  if (love.keyboard.isDown("space")) then
+    player.shot = true
+    table.insert(player.bullets, {player.x, player.y, player.aiming, player.frame})
+  end
+  
+  while #player.bullets > 0 and player.frame - player.bullets[1][4] > 20 do
+    table.remove(player.bullets, 1)
   end
   
 end
@@ -59,8 +72,17 @@ function love.draw()
   love.graphics.line(0, -1, 24, -1)
   love.graphics.setColor(1.0, 0.64, 0.32, 1)
   love.graphics.line(0, 0, 24, 0)
+  if (player.shot) then love.graphics.circle("fill", 24, 0, 6) end
   
   love.graphics.pop()
+  
+  for i=1,#player.bullets do
+    love.graphics.push()
+    love.graphics.translate(player.bullets[i][1], player.bullets[i][2])
+    love.graphics.rotate(player.bullets[i][3])
+    love.graphics.circle("line", (player.frame - player.bullets[i][4]) * 12 + 24, 0, 4)
+    love.graphics.pop()
+  end
   
 end
 
