@@ -4,6 +4,7 @@ require "player"
 require "weaklings"
 require "tanks"
 require "boops"
+
 local controls = require "controls"
 
 local tick_dt = 1 / 60
@@ -60,17 +61,15 @@ function love.draw()
   draw_tanks(alpha)
   draw_boops(alpha)
   
-  love.graphics.setColor(1, 1, 1, 1)
-  if (player.health < 1) then love.graphics.setColor(1, 0, 0, 1) end
-  love.graphics.print("points: " .. player.points, 100, 100)
-  love.graphics.print("health: " .. player.health, 100, 120)
+  -- health and points
+  if (player.health < 1) then love.graphics.setColor(1, 0, 0, 1)
+    else love.graphics.setColor(0.6, 1, 0.6, 1) end
+  love.graphics.print("health: " .. player.health, 100, 80, 0, 2, 2)
+  if (player.health > 0) then love.graphics.setColor(0.6, 1, 1, 1) end
+  love.graphics.print("points: " .. player.points, 100, 120, 0, 2, 2)
   love.graphics.pop()
   controls.draw()
 end
-
-function love.touchpressed(id, x, y) controls.touchpressed(id, x, y) end
-function love.touchmoved(id, x, y) controls.touchmoved(id, x, y) end
-function love.touchreleased(id) controls.touchreleased(id) end
 
 function love.focus(has_focus)
   focused = has_focus
@@ -81,6 +80,11 @@ function love.focus(has_focus)
 end
 
 function love.quit()
-  print("score: " .. player.points .. " points")
+  print("final score: " .. player.points .. " points")
   return false
 end
+
+-- touch screen control helpers
+function love.touchpressed(id, x, y) controls.touchpressed(id, x, y) end
+function love.touchmoved(id, x, y) controls.touchmoved(id, x, y) end
+function love.touchreleased(id) controls.touchreleased(id) end
