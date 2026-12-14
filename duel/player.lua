@@ -18,6 +18,11 @@ function load_player()
   remember_transform(player)
 end
 
+function reset_player_score()
+  player.health = 960
+  player.points = 0
+end
+
 function update_player(dt, ticks, move_x, move_y, aim_x, aim_y, fire)
   remember_transform(player)
   player.previous_aiming = player.aiming
@@ -44,9 +49,8 @@ function update_player(dt, ticks, move_x, move_y, aim_x, aim_y, fire)
     table.remove(player.bullets, 1)
   end
   
-  if (love.keyboard.isDown("r")) then
-    player.health = 960
-    player.points = 0
+  if (love.keyboard.isDown("backspace")) then
+    reset_player_score()
   end
   
   return player

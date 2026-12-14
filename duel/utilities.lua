@@ -9,7 +9,7 @@ function load_audio()
   snd_bff:setVolume(2.0)
   
   snd_squeak = love.audio.newSource("assets/squeak.wav", "static")
-  snd_squeak:setVolume(0.6)
+  snd_squeak:setVolume(0.4)
   
   snd_crunch = love.audio.newSource("assets/crunch.wav", "static")
 
@@ -96,11 +96,9 @@ function chase_target(obj, target, dt)
   obj.y = obj.y + chase[2] * obj.speed * dt
 end
 
-
--- Object: x, y
--- Bullet: x, y, angle, start ticks
-
 function collide_bullets(obj, player, ticks)
+  -- Object: x, y
+  -- Bullet: x, y, angle, start tick
   local i = 1
   while i <= #player.bullets do
     local v = player.bullets[i]

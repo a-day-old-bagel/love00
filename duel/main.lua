@@ -14,6 +14,7 @@ local alpha = 0
 local ticks = 0
 local world_scale = 1
 local focused = true
+local reset_button = {x = 100, y = 18, width = 150, height = 48}
 
 function love.resize(width, height)
   if width == 0 or height == 0 then return end
@@ -27,6 +28,7 @@ function love.load()
   love.window.setFullscreen(true)
   controls.load()
   love.resize(love.graphics.getDimensions())
+  love.graphics.setNewFont(24)
   
   load_player()
   load_weaklings()
@@ -34,7 +36,8 @@ function love.load()
   load_boops()
   
   load_audio()
-  snd_bgm0:play()
+  focused = love.window.hasFocus()
+  if focused then snd_bgm0:play() end
 end
 
 function love.update(dt)
@@ -60,15 +63,39 @@ function love.draw()
   draw_weaklings(alpha)
   draw_tanks(alpha)
   draw_boops(alpha)
-  
-  -- health and points
-  if (player.health < 1) then love.graphics.setColor(1, 0, 0, 1)
-    else love.graphics.setColor(0.6, 1, 0.6, 1) end
-  love.graphics.print("health: " .. player.health, 100, 80, 0, 2, 2)
-  if (player.health > 0) then love.graphics.setColor(0.6, 1, 1, 1) end
-  love.graphics.print("points: " .. player.points, 100, 120, 0, 2, 2)
+  draw_ui()
   love.graphics.pop()
   controls.draw()
+end
+
+function draw_ui()
+  if player.health <= 0 then
+    love.graphics.setColor(0.25, 0.25, 0.25, 0.9)
+    love.graphics.rectangle("fill", reset_button.x, reset_button.y, reset_button.width, reset_button.height, 6, 6)
+    love.graphics.setColor(1, 1, 1, 1)
+    love.graphics.printf("Reset", reset_button.x, reset_button.y + 10, reset_button.width, "center")
+    love.graphics.setColor(1, 0, 0, 1)
+  else
+    love.graphics.setColor(0.6, 1, 0.6, 1)
+  end
+  love.graphics.print("health: " .. math.max(0, player.health), 100, 80)
+  if (player.health > 0) then love.graphics.setColor(0.6, 1, 1, 1) end
+  love.graphics.print("points: " .. player.points, 100, 120)
+end
+
+local function press_reset(x, y)
+  x, y = x / world_scale, y / world_scale
+  if player and player.health <= 0 and
+    x >= reset_button.x and x <= reset_button.x + reset_button.width and
+    y >= reset_button.y and y <= reset_button.y + reset_button.height then
+    reset_player_score()
+    return true
+  end
+  return false
+end
+
+function love.mousepressed(x, y, button, istouch)
+  if button == 1 and not istouch then press_reset(x, y) end
 end
 
 function love.focus(has_focus)
@@ -76,6 +103,9 @@ function love.focus(has_focus)
   if not focused then
     controls.reset()
     accumulator = 0
+  end
+  if snd_bgm0 then
+    if focused then snd_bgm0:play() else snd_bgm0:pause() end
   end
 end
 
@@ -85,6 +115,8 @@ function love.quit()
 end
 
 -- touch screen control helpers
-function love.touchpressed(id, x, y) controls.touchpressed(id, x, y) end
+function love.touchpressed(id, x, y)
+  if not press_reset(x, y) then controls.touchpressed(id, x, y) end
+end
 function love.touchmoved(id, x, y) controls.touchmoved(id, x, y) end
 function love.touchreleased(id) controls.touchreleased(id) end
