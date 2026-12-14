@@ -18,7 +18,7 @@ end
 
 local function spawn_tank()
   local temp_t = {}
-  temp_t.x, temp_t.y = random_screen_edge()
+  temp_t.x, temp_t.y = random_screen_edge(23)
   temp_t.dx, temp_t.dy = 0, 0
   temp_t.speed = tanks_speed
   temp_t.facing, temp_t.radius = 0, 12

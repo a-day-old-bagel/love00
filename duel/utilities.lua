@@ -77,14 +77,14 @@ function normalize(x, y)
   end
 end
 
-function random_screen_edge()
+function random_screen_edge(margin)
   local rand = love.math.random(0, 100)
   if rand > 50 then
-    if rand > 75 then return love.math.random(0, math.floor(screen_w)), 0 end
-    return love.math.random(0, math.floor(screen_w)), screen_h
+    if rand > 75 then return love.math.random(0, math.floor(screen_w)), -margin end
+    return love.math.random(0, math.floor(screen_w)), screen_h + margin
   end
-  if rand > 25 then return 0, love.math.random(0, math.floor(screen_h)) end
-  return screen_w, love.math.random(0, math.floor(screen_h))
+  if rand > 25 then return -margin, love.math.random(0, math.floor(screen_h)) end
+  return screen_w + margin, love.math.random(0, math.floor(screen_h))
 end
 
 function chase_target(obj, target, dt)

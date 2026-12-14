@@ -18,7 +18,7 @@ end
 
 local function spawn_boop()
   local temp_b = {}
-  temp_b.x, temp_b.y = random_screen_edge()
+  temp_b.x, temp_b.y = random_screen_edge(28)
   temp_b.dx, temp_b.dy = 0, 0
   temp_b.speed = boops_speed
   temp_b.facing, temp_b.radius = 0, 16

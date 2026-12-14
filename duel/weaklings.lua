@@ -15,7 +15,7 @@ end
 
 local function spawn_weakling()
   local temp_w = {}
-  temp_w.x, temp_w.y = random_screen_edge()
+  temp_w.x, temp_w.y = random_screen_edge(14)
   temp_w.dx, temp_w.dy = 0, 0
   temp_w.speed = weaklings_speed + love.math.random(0, weaklings_speed_variation)
   temp_w.facing, temp_w.radius = 0, 8
