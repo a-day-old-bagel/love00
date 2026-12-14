@@ -7,7 +7,7 @@ require "boops"
 
 local controls = require "controls"
 local audio = require "audio"
-local sound_ui = require "sound_ui"
+local ui = require "ui"
 
 local tick_dt = 1 / 60
 local world_short_side = 1080
@@ -16,7 +16,6 @@ local alpha = 0
 local ticks = 0
 local world_scale = 1
 local focused = true
-local reset_button = {x = 100, y = 18, width = 150, height = 48}
 
 function love.resize(width, height)
   if width == 0 or height == 0 then return end
@@ -30,7 +29,7 @@ function love.load()
   love.window.setFullscreen(true)
   controls.load()
   love.resize(love.graphics.getDimensions())
-  love.graphics.setNewFont(24)
+  ui.load()
   
   load_player()
   load_weaklings()
@@ -65,40 +64,20 @@ function love.draw()
   draw_weaklings(alpha)
   draw_tanks(alpha)
   draw_boops(alpha)
-  draw_ui()
+  ui.draw_world(player)
   love.graphics.pop()
-  sound_ui.draw()
+  ui.draw_screen()
   controls.draw()
 end
 
-function draw_ui()
-  if player.health <= 0 then
-    love.graphics.setColor(0.25, 0.25, 0.25, 0.9)
-    love.graphics.rectangle("fill", reset_button.x, reset_button.y, reset_button.width, reset_button.height, 6, 6)
-    love.graphics.setColor(1, 1, 1, 1)
-    love.graphics.printf("Reset", reset_button.x, reset_button.y + 10, reset_button.width, "center")
-    love.graphics.setColor(1, 0, 0, 1)
-  else
-    love.graphics.setColor(0.6, 1, 0.6, 1)
-  end
-  love.graphics.print("health: " .. math.max(0, player.health), 100, 80)
-  if (player.health > 0) then love.graphics.setColor(0.6, 1, 1, 1) end
-  love.graphics.print("points: " .. player.points, 100, 120)
-end
-
-local function press_reset(x, y)
-  x, y = x / world_scale, y / world_scale
-  if player and player.health <= 0 and
-    x >= reset_button.x and x <= reset_button.x + reset_button.width and
-    y >= reset_button.y and y <= reset_button.y + reset_button.height then
-    reset_player()
-    return true
-  end
-  return false
+local function press_ui(x, y)
+  local action = ui.press(x, y, world_scale, player)
+  if action == "reset" then reset_player() end
+  return action ~= nil
 end
 
 function love.mousepressed(x, y, button, istouch)
-  if button == 1 and not istouch and not sound_ui.press(x, y) then press_reset(x, y) end
+  if button == 1 and not istouch then press_ui(x, y) end
 end
 
 function love.focus(has_focus)
@@ -117,7 +96,7 @@ end
 
 -- touch screen control helpers
 function love.touchpressed(id, x, y)
-  if not sound_ui.press(x, y) and not press_reset(x, y) then controls.touchpressed(id, x, y) end
+  if not press_ui(x, y) then controls.touchpressed(id, x, y) end
 end
 function love.touchmoved(id, x, y) controls.touchmoved(id, x, y) end
 function love.touchreleased(id) controls.touchreleased(id) end

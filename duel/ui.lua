@@ -1,6 +1,11 @@
 local audio = require "audio"
-local sound_ui = {}
+local ui = {}
 local icon_canvas, canvas_size, canvas_dpi, canvas_music, canvas_sound
+local reset_button = {x = 100, y = 18, width = 150, height = 48}
+
+function ui.load()
+  love.graphics.setNewFont(24)
+end
 
 -- Use window coordinates for both drawing and touch hit-testing.
 local function layout()
@@ -10,14 +15,36 @@ local function layout()
   return x + w - margin - size * 2, y + margin, size
 end
 
-function sound_ui.press(x, y)
+function ui.press(x, y, world_scale, player)
   local left, top, size = layout()
-  if y < top or y > top + size or x < left or x > left + 2 * size then return false end
-  if x < left + size then audio.toggle_music() else audio.toggle_sound() end
-  return true
+  if y >= top and y <= top + size and x >= left and x <= left + 2 * size then
+    if x < left + size then audio.toggle_music() else audio.toggle_sound() end
+    return "sound"
+  end
+  x, y = x / world_scale, y / world_scale
+  if player and player.health <= 0 and
+    x >= reset_button.x and x <= reset_button.x + reset_button.width and
+    y >= reset_button.y and y <= reset_button.y + reset_button.height then
+    return "reset"
+  end
 end
 
-function sound_ui.draw()
+function ui.draw_world(player)
+  if player.health <= 0 then
+    love.graphics.setColor(0.25, 0.25, 0.25, 0.9)
+    love.graphics.rectangle("fill", reset_button.x, reset_button.y, reset_button.width, reset_button.height, 6, 6)
+    love.graphics.setColor(1, 1, 1, 1)
+    love.graphics.printf("Reset", reset_button.x, reset_button.y + 10, reset_button.width, "center")
+    love.graphics.setColor(1, 0, 0, 1)
+  else
+    love.graphics.setColor(0.6, 1, 0.6, 1)
+  end
+  love.graphics.print("health: " .. math.max(0, player.health), 100, 80)
+  if player.health > 0 then love.graphics.setColor(0.6, 1, 1, 1) end
+  love.graphics.print("points: " .. player.points, 100, 120)
+end
+
+function ui.draw_screen()
   local left, top, size = layout()
   local dpi = love.graphics.getDPIScale()
   local music_on, sound_on = audio.music_enabled(), audio.sound_enabled()
@@ -70,4 +97,4 @@ function sound_ui.draw()
   love.graphics.pop()
 end
 
-return sound_ui
+return ui
