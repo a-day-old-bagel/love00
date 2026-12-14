@@ -26,8 +26,8 @@ local function spawn_tank()
   table.insert(tanks, temp_t)
 end
 
-function update_tanks(dt, player)
-  if (player.ticks % tanks_rate == 0 and #tanks < tanks_max) then spawn_tank() end
+function update_tanks(dt, player, ticks)
+  if (ticks % tanks_rate == 0 and #tanks < tanks_max) then spawn_tank() end
   
   for i,v in ipairs(tanks) do
     chase_target(v, player, dt)
@@ -36,9 +36,9 @@ function update_tanks(dt, player)
   local i = 1
   while i <= #tanks do
     local v = tanks[i]
-    collide_bullets(v, player)
+    collide_bullets(v, player, ticks)
     if (v.health <= 0) then
-      play_crunch(0.8, 2.0)
+      play_crunch(0.8, 2.0, v.x)
       table.remove(tanks, i)
     else
       i = i + 1

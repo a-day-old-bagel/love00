@@ -23,8 +23,8 @@ local function spawn_weakling()
   table.insert(weaklings, temp_w)
 end
 
-function update_weaklings(dt, player)
-  if (player.ticks % weaklings_rate == 0 and #weaklings < weaklings_max) then spawn_weakling() end
+function update_weaklings(dt, player, ticks)
+  if (ticks % weaklings_rate == 0 and #weaklings < weaklings_max) then spawn_weakling() end
   
   for i,v in ipairs(weaklings) do
     chase_target(v, player, dt)
@@ -33,9 +33,9 @@ function update_weaklings(dt, player)
   local i = 1
   while i <= #weaklings do
     local v = weaklings[i]
-    collide_bullets(v, player)
+    collide_bullets(v, player, ticks)
     if (v.health <= 0) then
-      play_crunch(1.6, 1.0)
+      play_crunch(1.6, 1.0, v.x)
       table.remove(weaklings, i)
     else
       i = i + 1

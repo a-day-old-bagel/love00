@@ -26,8 +26,8 @@ local function spawn_boop()
   table.insert(boops, temp_b)
 end
 
-function update_boops(dt, player)
-  if (player.ticks % boops_rate == 0 and #boops < boops_max) then spawn_boop() end
+function update_boops(dt, player, ticks)
+  if (ticks % boops_rate == 0 and #boops < boops_max) then spawn_boop() end
   
   for i,v in ipairs(boops) do
     chase_target(v, player, dt)
@@ -36,9 +36,9 @@ function update_boops(dt, player)
   local i = 1
   while i <= #boops do
     local v = boops[i]
-    collide_bullets(v, player)
+    collide_bullets(v, player, ticks)
     if (v.health <= 0) then
-      play_crunch(1.1, 1.5)
+      play_crunch(1.1, 1.5, v.x)
       table.remove(boops, i)
     else
       i = i + 1
