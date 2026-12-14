@@ -14,10 +14,10 @@ function load_boops()
 end
 
 function update_boops(dt, player)
-  if (player.frame % boops_rate == 0 and #boops < boops_max) then spawn_boop() end
+  if (player.ticks % boops_rate == 0 and #boops < boops_max) then spawn_boop() end
   
   for i,v in ipairs(boops) do
-    v.frame = v.frame + 1
+    remember_transform(v)
     local chase_x, chase_y = player.x - v.x, player.y - v.y
     v.facing = math.atan2(chase_y, chase_x)
     local chase = normalize(chase_x, chase_y)
@@ -36,11 +36,11 @@ function update_boops(dt, player)
   
 end
 
-function draw_boops()
+function draw_boops(alpha)
   for i,v in ipairs(boops) do
     love.graphics.push()
-    love.graphics.translate(v.x, v.y)
-    love.graphics.rotate(v.facing)
+    love.graphics.translate(lerp(v.previous_x, v.x, alpha), lerp(v.previous_y, v.y, alpha))
+    love.graphics.rotate(lerp_angle(v.previous_facing, v.facing, alpha))
     boop_svg:draw(-21, -17)
     love.graphics.pop()
   end  
@@ -63,7 +63,7 @@ function spawn_boop()
     end
   end
   temp_b.dx, temp_b.dy = 0, 0
-  temp_b.speed, temp_b.frame = boops_speed, 0
+  temp_b.speed = boops_speed
   temp_b.facing, temp_b.radius = 0, 16
   temp_b.health, temp_b.damage = boops_health, boops_damage
   table.insert(boops, temp_b)

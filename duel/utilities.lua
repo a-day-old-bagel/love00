@@ -41,6 +41,20 @@ function play_crunch(pitch, volume)
   snd_crunch:play()
 end
 
+-- Rendering blends the previous and current simulation states; collisions use current state.
+function remember_transform(obj)
+  obj.previous_x, obj.previous_y, obj.previous_facing = obj.x, obj.y, obj.facing
+end
+
+function lerp(a, b, alpha)
+  return a + (b - a) * alpha
+end
+
+function lerp_angle(a, b, alpha)
+  local difference = (b - a + math.pi) % (2 * math.pi) - math.pi
+  return a + difference * alpha
+end
+
 function normalize(x, y)
   length = math.sqrt(x*x + y*y)
   if (length > 0) then return {x/length, y/length}
@@ -50,11 +64,11 @@ end
 
 
 -- Object: x, y
--- Bullet: x, y, angle, start frame
+-- Bullet: x, y, angle, start ticks
 
 function collide_bullets(obj, player)
   for i,v in ipairs(player.bullets) do
-    local b_t = player.frame - v[4]
+    local b_t = player.ticks - v[4]
     local b_x = v[1] + (player.bullet_speed * b_t + player.gun_offset) * math.cos(v[3])
     local b_y = v[2] + (player.bullet_speed * b_t + player.gun_offset) * math.sin(v[3])
     local displace = {obj.x - b_x, obj.y - b_y}

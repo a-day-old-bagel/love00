@@ -5,6 +5,10 @@ require "weaklings"
 require "tanks"
 require "boops"
 
+local tick_dt = 1 / 60
+local accumulator = 0
+local alpha = 0
+
 function love.load()
   love.window.setTitle("Let's Go Flamethrowing")
   love.window.setFullscreen(true)
@@ -21,17 +25,23 @@ end
 
 function love.update(dt)
   if love.keyboard.isDown("escape") then love.event.quit(0) end
-  player = update_player(dt)  
-  update_weaklings(dt, player)
-  update_tanks(dt, player)
-  update_boops(dt, player)
+  -- Limit catch-up work after a pause or a long frame.
+  accumulator = accumulator + math.min(dt, 0.25)
+  while accumulator >= tick_dt do
+    update_player(tick_dt)
+    update_weaklings(tick_dt, player)
+    update_tanks(tick_dt, player)
+    update_boops(tick_dt, player)
+    accumulator = accumulator - tick_dt
+  end
+  alpha = accumulator / tick_dt
 end
 
 function love.draw()
-  draw_player()
-  draw_weaklings()
-  draw_tanks()
-  draw_boops()
+  draw_player(alpha)
+  draw_weaklings(alpha)
+  draw_tanks(alpha)
+  draw_boops(alpha)
   
   love.graphics.setColor(1, 1, 1, 1)
   if (player.health < 1) then love.graphics.setColor(1, 0, 0, 1) end

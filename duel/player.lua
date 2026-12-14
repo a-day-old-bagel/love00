@@ -5,8 +5,10 @@ function load_player()
   player = {}
   player.x, player.y = screen_w / 2, screen_h / 2
   player.dx, player.dy = 0, 0
-  player.speed, player.frame = 240, 0
+  player.speed = 240
+  player.ticks = 0
   player.facing, player.aiming = 0, 0
+  player.previous_aiming = player.aiming
   player.shot, player.bullets = false, {}
   player.health, player.damage = 960, 12
   player.bullet_radius, player.bullet_speed, player.bullet_life = 4, 12, 48
@@ -14,10 +16,13 @@ function load_player()
   player.radius = 12
   player.bullet_effects = {}
   player.points=0
+  remember_transform(player)
 end
 
 function update_player(dt)
-  player.frame = player.frame + 1
+  remember_transform(player)
+  player.previous_aiming = player.aiming
+  player.ticks = player.ticks + 1
   
   local in_dx, in_dy = 0, 0
   if love.keyboard.isDown("w") then in_dy = in_dy - 1.0 end
@@ -44,10 +49,10 @@ function update_player(dt)
   if (love.keyboard.isDown("space")) then
     play_tap()
     player.shot = true
-    table.insert(player.bullets, {player.x, player.y, player.aiming, player.frame})
+    table.insert(player.bullets, {player.x, player.y, player.aiming, player.ticks})
   end
   
-  while #player.bullets > 0 and player.frame - player.bullets[1][4] > player.bullet_life do
+  while #player.bullets > 0 and player.ticks - player.bullets[1][4] > player.bullet_life do
     table.remove(player.bullets, 1)
   end
   
@@ -59,13 +64,13 @@ function update_player(dt)
   return player
 end
 
-function draw_player()
+function draw_player(alpha)
   -- body
   love.graphics.push()
-  love.graphics.translate(player.x, player.y)
+  love.graphics.translate(lerp(player.previous_x, player.x, alpha), lerp(player.previous_y, player.y, alpha))
   
   love.graphics.push()
-  love.graphics.rotate(player.facing)
+  love.graphics.rotate(lerp_angle(player.previous_facing, player.facing, alpha))
   
   love.graphics.setColor(0.6, 0.96, 1.0, 1)
   love.graphics.circle("fill", 0, 0, 12)
@@ -74,7 +79,7 @@ function draw_player()
   love.graphics.circle("fill", 0, 0, 6)
   
   love.graphics.pop()
-  love.graphics.rotate(player.aiming)
+  love.graphics.rotate(lerp_angle(player.previous_aiming, player.aiming, alpha))
   
   love.graphics.line(0, 1, 24, 1)
   love.graphics.line(0, -1, 24, -1)
@@ -89,7 +94,8 @@ function draw_player()
     love.graphics.push()
     love.graphics.translate(player.bullets[i][1], player.bullets[i][2])
     love.graphics.rotate(player.bullets[i][3])
-    love.graphics.circle("line", (player.frame - player.bullets[i][4]) * player.bullet_speed + player.gun_offset, 0, player.bullet_radius)
+    local age = math.max(0, player.ticks - player.bullets[i][4] - 1 + alpha)
+    love.graphics.circle("line", age * player.bullet_speed + player.gun_offset, 0, player.bullet_radius)
     love.graphics.pop()
   end
 end
