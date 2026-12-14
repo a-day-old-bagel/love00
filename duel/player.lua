@@ -60,7 +60,31 @@ function update_player(dt, ticks, move_x, move_y, aim_x, aim_y, fire)
   return player
 end
 
+local function draw_player_indicator(alpha)
+  local x = lerp(player.previous_x, player.x, alpha)
+  local y = lerp(player.previous_y, player.y, alpha)
+  if x >= 0 and x <= screen_w and y >= 0 and y <= screen_h then return end
+
+  local cx, cy = screen_w / 2, screen_h / 2
+  local dx, dy = x - cx, y - cy
+  local tx = dx ~= 0 and cx / math.abs(dx) or math.huge
+  local ty = dy ~= 0 and cy / math.abs(dy) or math.huge
+  local t = math.min(tx, ty)
+  local tip_x, tip_y = cx + dx * t, cy + dy * t
+  local distance = math.sqrt(dx * dx + dy * dy)
+  local ux, uy = dx / distance, dy / distance
+  -- Equal offsets along and across the ray put the right angle at the tip.
+  local size = 8
+  local base_x, base_y = tip_x - ux * size, tip_y - uy * size
+  local px, py = -uy * size, ux * size
+  love.graphics.setColor(0.6, 0.96, 1.0, 1)
+  love.graphics.polygon("fill", tip_x, tip_y, base_x + px, base_y + py, base_x - px, base_y - py)
+end
+
 function draw_player(alpha, ticks)
+  
+  draw_player_indicator(alpha)
+  
   -- body
   love.graphics.push()
   love.graphics.translate(lerp(player.previous_x, player.x, alpha), lerp(player.previous_y, player.y, alpha))
