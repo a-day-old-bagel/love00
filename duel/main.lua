@@ -7,6 +7,7 @@ require "boops"
 
 local controls = require "controls"
 local audio = require "audio"
+local sound_ui = require "sound_ui"
 
 local tick_dt = 1 / 60
 local world_short_side = 1080
@@ -66,6 +67,7 @@ function love.draw()
   draw_boops(alpha)
   draw_ui()
   love.graphics.pop()
+  sound_ui.draw()
   controls.draw()
 end
 
@@ -96,7 +98,7 @@ local function press_reset(x, y)
 end
 
 function love.mousepressed(x, y, button, istouch)
-  if button == 1 and not istouch then press_reset(x, y) end
+  if button == 1 and not istouch and not sound_ui.press(x, y) then press_reset(x, y) end
 end
 
 function love.focus(has_focus)
@@ -115,7 +117,7 @@ end
 
 -- touch screen control helpers
 function love.touchpressed(id, x, y)
-  if not press_reset(x, y) then controls.touchpressed(id, x, y) end
+  if not sound_ui.press(x, y) and not press_reset(x, y) then controls.touchpressed(id, x, y) end
 end
 function love.touchmoved(id, x, y) controls.touchmoved(id, x, y) end
 function love.touchreleased(id) controls.touchreleased(id) end

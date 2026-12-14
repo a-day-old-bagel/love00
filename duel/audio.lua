@@ -1,6 +1,13 @@
 local audio = {}
 
 local snd_tap, snd_bff, snd_squeak, snd_crunch, snd_bgm0
+local sound_enabled, music_enabled, focused = true, true, false
+
+local function update_music()
+  if snd_bgm0 then
+    if focused and sound_enabled and music_enabled then snd_bgm0:play() else snd_bgm0:pause() end
+  end
+end
 
 function audio.load()
   snd_tap = love.audio.newSource("assets/tap.wav", "static")
@@ -30,9 +37,11 @@ local function pan_sound(source, x)
 end
 
 local function play_effect(source, x, pitch, variation, volume)
+  local randomized_pitch = pitch + love.math.random(0, 100) / variation
+  if not sound_enabled then return end
   source:stop()
   pan_sound(source, x)
-  source:setPitch(pitch + love.math.random(0, 100) / variation)
+  source:setPitch(randomized_pitch)
   if volume then source:setVolume(volume) end
   source:play()
 end
@@ -42,10 +51,26 @@ function audio.bff(x) play_effect(snd_bff, x, 1.6, 500) end
 function audio.squeak(x) play_effect(snd_squeak, x, 1.0, 500) end
 function audio.crunch(pitch, volume, x) play_effect(snd_crunch, x, pitch, 500, 0.6 * volume) end
 
-function audio.focus(focused)
-  if snd_bgm0 then
-    if focused then snd_bgm0:play() else snd_bgm0:pause() end
+function audio.focus(has_focus)
+  focused = has_focus
+  update_music()
+end
+
+function audio.sound_enabled() return sound_enabled end
+function audio.music_enabled() return sound_enabled and music_enabled end
+
+function audio.toggle_sound()
+  sound_enabled = not sound_enabled
+  if not sound_enabled then
+    for _, source in ipairs({snd_tap, snd_bff, snd_squeak, snd_crunch}) do source:stop() end
   end
+  update_music()
+end
+
+function audio.toggle_music()
+  if not sound_enabled then return end
+  music_enabled = not music_enabled
+  update_music()
 end
 
 return audio
