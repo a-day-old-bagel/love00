@@ -1,4 +1,6 @@
 
+local snd_tap, snd_bff, snd_squeak, snd_crunch
+
 function load_audio()
   snd_tap = love.audio.newSource("assets/tap.wav", "static")
   snd_tap:setVolume(0.6)
@@ -56,10 +58,30 @@ function lerp_angle(a, b, alpha)
 end
 
 function normalize(x, y)
-  length = math.sqrt(x*x + y*y)
+  local length = math.sqrt(x*x + y*y)
   if (length > 0) then return {x/length, y/length}
   else return {0, 0}
   end
+end
+
+-- Keep the original edge selection and random-number order for each spawn.
+function random_screen_edge()
+  local rand = love.math.random(0, 100)
+  if rand > 50 then
+    if rand > 75 then return love.math.random(0, screen_w), 0 end
+    return love.math.random(0, screen_w), screen_h
+  end
+  if rand > 25 then return 0, love.math.random(0, screen_h) end
+  return screen_w, love.math.random(0, screen_h)
+end
+
+function chase_target(obj, target, dt)
+  remember_transform(obj)
+  local chase_x, chase_y = target.x - obj.x, target.y - obj.y
+  obj.facing = math.atan2(chase_y, chase_x)
+  local chase = normalize(chase_x, chase_y)
+  obj.x = obj.x + chase[1] * obj.speed * dt
+  obj.y = obj.y + chase[2] * obj.speed * dt
 end
 
 

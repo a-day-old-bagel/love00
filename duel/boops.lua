@@ -3,6 +3,9 @@ local lovector = require "lovector"
 
 require "utilities"
 
+local boop_svg, boops, boops_max, boops_rate
+local boops_speed, boops_health, boops_damage
+
 function load_boops()
     boop_svg = lovector.SVG("assets/boop.svg")
     boops = {}
@@ -13,16 +16,21 @@ function load_boops()
     boops_damage = 6
 end
 
+local function spawn_boop()
+  local temp_b = {}
+  temp_b.x, temp_b.y = random_screen_edge()
+  temp_b.dx, temp_b.dy = 0, 0
+  temp_b.speed = boops_speed
+  temp_b.facing, temp_b.radius = 0, 16
+  temp_b.health, temp_b.damage = boops_health, boops_damage
+  table.insert(boops, temp_b)
+end
+
 function update_boops(dt, player)
   if (player.ticks % boops_rate == 0 and #boops < boops_max) then spawn_boop() end
   
   for i,v in ipairs(boops) do
-    remember_transform(v)
-    local chase_x, chase_y = player.x - v.x, player.y - v.y
-    v.facing = math.atan2(chase_y, chase_x)
-    local chase = normalize(chase_x, chase_y)
-    v.x = v.x + chase[1] * v.speed * dt
-    v.y = v.y + chase[2] * v.speed * dt
+    chase_target(v, player, dt)
   end
   
   local i = 1
@@ -48,27 +56,4 @@ function draw_boops(alpha)
     boop_svg:draw(-21, -17)
     love.graphics.pop()
   end  
-end
-
-function spawn_boop()
-  temp_b = {}
-  local rand = love.math.random(0, 100)
-  if (rand > 50) then -- top/bottom
-    if (rand > 75) then
-      temp_b.x, temp_b.y = love.math.random(0, screen_w), 0
-    else
-      temp_b.x, temp_b.y = love.math.random(0, screen_w), screen_h
-    end
-  else -- left/right
-    if (rand > 25) then
-      temp_b.x, temp_b.y = 0, love.math.random(0, screen_h)
-    else
-      temp_b.x, temp_b.y = screen_w, love.math.random(0, screen_h)
-    end
-  end
-  temp_b.dx, temp_b.dy = 0, 0
-  temp_b.speed = boops_speed
-  temp_b.facing, temp_b.radius = 0, 16
-  temp_b.health, temp_b.damage = boops_health, boops_damage
-  table.insert(boops, temp_b)
 end
