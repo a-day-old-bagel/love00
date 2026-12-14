@@ -56,10 +56,12 @@ end
 
 -- Mouse positions are in window coordinates, so convert them to world coordinates.
 function controls.read(player_x, player_y, world_scale)
+  local input = {reset = love.keyboard.isDown("backspace")}
   if mobile then
-    local move_x, move_y = stick_vector(left)
-    local aim_x, aim_y = stick_vector(right)
-    return move_x, move_y, aim_x, aim_y, aim_x ~= 0 or aim_y ~= 0
+    input.move_x, input.move_y = stick_vector(left)
+    input.aim_x, input.aim_y = stick_vector(right)
+    input.fire = input.aim_x ~= 0 or input.aim_y ~= 0
+    return input
   end
 
   local x, y = 0, 0
@@ -69,8 +71,14 @@ function controls.read(player_x, player_y, world_scale)
   if love.keyboard.isDown("d") then x = x + 1 end
   local direction = normalize(x, y)
   local mouse_x, mouse_y = love.mouse.getPosition()
-  return direction[1], direction[2], mouse_x / world_scale - player_x,
-    mouse_y / world_scale - player_y, love.keyboard.isDown("space")
+  input.move_x, input.move_y = direction[1], direction[2]
+  input.aim_x, input.aim_y = mouse_x / world_scale - player_x, mouse_y / world_scale - player_y
+  input.fire = love.keyboard.isDown("space")
+  return input
+end
+
+function controls.quit_requested()
+  return love.keyboard.isDown("escape")
 end
 
 function controls.draw()

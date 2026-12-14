@@ -27,21 +27,11 @@ function update_weaklings(dt, player, ticks)
   if (ticks % weaklings_rate == 0 and #weaklings < weaklings_max) then spawn_weakling() end
   
   for i,v in ipairs(weaklings) do
+    remember_transform(v)
     chase_target(v, player, dt)
   end
   
-  local i = 1
-  while i <= #weaklings do
-    local v = weaklings[i]
-    collide_bullets(v, player, ticks)
-    if (v.health <= 0) then
-      play_crunch(1.6, 1.0, v.x)
-      table.remove(weaklings, i)
-    else
-      i = i + 1
-    end
-  end
-  collide_player(weaklings, player)
+  collide_enemies(weaklings, player, ticks, 1.6, 1.0)
   
 end
 

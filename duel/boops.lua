@@ -30,21 +30,11 @@ function update_boops(dt, player, ticks)
   if (ticks % boops_rate == 0 and #boops < boops_max) then spawn_boop() end
   
   for i,v in ipairs(boops) do
+    remember_transform(v)
     chase_target(v, player, dt)
   end
   
-  local i = 1
-  while i <= #boops do
-    local v = boops[i]
-    collide_bullets(v, player, ticks)
-    if (v.health <= 0) then
-      play_crunch(1.1, 1.5, v.x)
-      table.remove(boops, i)
-    else
-      i = i + 1
-    end
-  end
-  collide_player(boops, player)
+  collide_enemies(boops, player, ticks, 1.1, 1.5)
   
 end
 
