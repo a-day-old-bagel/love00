@@ -4,19 +4,24 @@ local left = {}
 local right = {}
 local radius = 1
 local deadzone = 0.18
+local gamepad_aim = false
+local last_mouse_x, last_mouse_y
 
 local function reset_stick(stick)
   stick.id = nil
   stick.x, stick.y = 0, 0
 end
 
-local function stick_vector(stick)
-  if not stick.id then return 0, 0 end
-  local x, y = (stick.x - stick.cx) / radius, (stick.y - stick.cy) / radius
+local function apply_deadzone(x, y)
   local length = math.sqrt(x * x + y * y)
   if length <= deadzone then return 0, 0 end
   local strength = (math.min(length, 1) - deadzone) / (1 - deadzone)
   return x / length * strength, y / length * strength
+end
+
+local function stick_vector(stick)
+  if not stick.id then return 0, 0 end
+  return apply_deadzone((stick.x - stick.cx) / radius, (stick.y - stick.cy) / radius)
 end
 
 function controls.load()
@@ -74,6 +79,26 @@ function controls.read(player_x, player_y, world_scale)
   input.move_x, input.move_y = direction[1], direction[2]
   input.aim_x, input.aim_y = mouse_x / world_scale - player_x, mouse_y / world_scale - player_y
   input.fire = love.keyboard.isDown("space")
+
+  local gamepad
+  for _, joystick in ipairs(love.joystick.getJoysticks()) do
+    if joystick:isConnected() and joystick:isGamepad() then gamepad = joystick; break end
+  end
+  if gamepad then
+    local move_x, move_y = apply_deadzone(gamepad:getGamepadAxis("leftx"), gamepad:getGamepadAxis("lefty"))
+    local aim_x, aim_y = apply_deadzone(gamepad:getGamepadAxis("rightx"), gamepad:getGamepadAxis("righty"))
+    if x == 0 and y == 0 then input.move_x, input.move_y = move_x, move_y end
+    if mouse_x ~= last_mouse_x or mouse_y ~= last_mouse_y then gamepad_aim = false end
+    if aim_x ~= 0 or aim_y ~= 0 then gamepad_aim = true end
+    if gamepad_aim then
+      input.aim_x, input.aim_y = aim_x, aim_y
+      input.fire = input.fire or aim_x ~= 0 or aim_y ~= 0
+    end
+    input.reset = input.reset or gamepad:isGamepadDown("start")
+  else
+    gamepad_aim = false
+  end
+  last_mouse_x, last_mouse_y = mouse_x, mouse_y
   return input
 end
 
