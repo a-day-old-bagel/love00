@@ -22,11 +22,15 @@ function update_weaklings(dt, player)
     v.y = v.y + chase[2] * v.speed * dt
   end
   
-  for i,v in ipairs(weaklings) do
+  local i = 1
+  while i <= #weaklings do
+    local v = weaklings[i]
     collide_bullets(v, player)
     if (v.health <= 0) then
       play_crunch(1.6, 1.0)
       table.remove(weaklings, i)
+    else
+      i = i + 1
     end
   end
   collide_player(weaklings, player)

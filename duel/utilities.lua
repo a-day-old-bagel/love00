@@ -67,7 +67,9 @@ end
 -- Bullet: x, y, angle, start ticks
 
 function collide_bullets(obj, player)
-  for i,v in ipairs(player.bullets) do
+  local i = 1
+  while i <= #player.bullets do
+    local v = player.bullets[i]
     local b_t = player.ticks - v[4]
     local b_x = v[1] + (player.bullet_speed * b_t + player.gun_offset) * math.cos(v[3])
     local b_y = v[2] + (player.bullet_speed * b_t + player.gun_offset) * math.sin(v[3])
@@ -79,6 +81,8 @@ function collide_bullets(obj, player)
       if (player.health > 0) then player.points = player.points + 1 end
       table.remove(player.bullets, i)
       --table.insert(player.bullet_effects, {})
+    else
+      i = i + 1
     end
   end
 end

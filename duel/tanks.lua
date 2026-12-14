@@ -25,11 +25,15 @@ function update_tanks(dt, player)
     v.y = v.y + chase[2] * v.speed * dt
   end
   
-  for i,v in ipairs(tanks) do
+  local i = 1
+  while i <= #tanks do
+    local v = tanks[i]
     collide_bullets(v, player)
     if (v.health <= 0) then
       play_crunch(0.8, 2.0)
       table.remove(tanks, i)
+    else
+      i = i + 1
     end
   end
   collide_player(tanks, player)
