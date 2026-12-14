@@ -43,7 +43,6 @@ function play_crunch(pitch, volume)
   snd_crunch:play()
 end
 
--- Rendering blends the previous and current simulation states; collisions use current state.
 function remember_transform(obj)
   obj.previous_x, obj.previous_y, obj.previous_facing = obj.x, obj.y, obj.facing
 end
@@ -64,7 +63,6 @@ function normalize(x, y)
   end
 end
 
--- Keep the original edge selection and random-number order for each spawn.
 function random_screen_edge()
   local rand = love.math.random(0, 100)
   if rand > 50 then

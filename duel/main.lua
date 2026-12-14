@@ -25,7 +25,6 @@ end
 
 function love.update(dt)
   if love.keyboard.isDown("escape") then love.event.quit(0) end
-  -- Limit catch-up work after a pause or a long frame.
   accumulator = accumulator + math.min(dt, 0.25)
   while accumulator >= tick_dt do
     update_player(tick_dt)
