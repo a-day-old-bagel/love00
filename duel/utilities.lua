@@ -112,7 +112,7 @@ function collide_bullets(obj, player, ticks)
       obj.health = obj.health - player.damage
       if (player.health > 0) then player.points = player.points + 1 end
       table.remove(player.bullets, i)
-      --table.insert(player.bullet_effects, {})
+      table.insert(player.bullet_effects, {b_x, b_y, ticks})
     else
       i = i + 1
     end

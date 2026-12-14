@@ -49,6 +49,10 @@ function update_player(dt, ticks, move_x, move_y, aim_x, aim_y, fire)
     table.remove(player.bullets, 1)
   end
   
+  while #player.bullet_effects > 0 and ticks - player.bullet_effects[1][3] > 4 do
+    table.remove(player.bullet_effects, 1)
+  end
+  
   if (love.keyboard.isDown("backspace")) then
     reset_player_score()
   end
@@ -75,9 +79,14 @@ function draw_player(alpha, ticks)
   
   love.graphics.line(0, 1, 24, 1)
   love.graphics.line(0, -1, 24, -1)
-  love.graphics.setColor(1.0, 0.64, 0.32, 1)
+  
+  love.graphics.setColor(1.0, 0.64, 0.32, 1) -- color for all bullet effects currently
   love.graphics.line(0, 0, 24, 0)
-  if (player.shot) then love.graphics.circle("fill", 24, 0, 6) end
+  
+  if (player.shot) then -- muzzle flash effect
+    love.graphics.circle("fill", 24, 0, 5 + (ticks + 1) % 3)
+    love.graphics.circle("line", 24, 0, 7 + ticks % 3)
+  end
   
   love.graphics.pop()
   
@@ -88,6 +97,15 @@ function draw_player(alpha, ticks)
     love.graphics.rotate(player.bullets[i][3])
     local age = math.max(0, ticks - player.bullets[i][4] - 1 + alpha)
     love.graphics.circle("line", age * player.bullet_speed + player.gun_offset, 0, player.bullet_radius)
+    love.graphics.pop()
+  end
+  
+  -- bullet hit marker effects
+  for i=1,#player.bullet_effects do
+    love.graphics.push()
+    love.graphics.translate(player.bullet_effects[i][1], player.bullet_effects[i][2])
+    local age = math.max(0, ticks - player.bullet_effects[i][3] - 1 + alpha)
+    love.graphics.circle("line", 0, 0, player.bullet_radius + 3 * age)
     love.graphics.pop()
   end
 end
